@@ -19,12 +19,29 @@
 :root{color-scheme:dark;--ink:#f1fbf7;--soft:#bfe0da;--coral:#ff8a74;--deep:#052329;--sheet:#0c3b43}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+#home{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#052329}
+#depths{position:relative;min-height:100%;background:linear-gradient(#17636b,#12565f 18%,#0b3f48 46%,#072d35 74%,#041b20);padding:calc(env(safe-area-inset-top) + 14px) max(20px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 32px) max(20px,env(safe-area-inset-left))}
+#depths>*{position:relative;max-width:560px;margin-inline:auto}
+#depths>svg{position:absolute;inset:0;max-width:none;width:100%;height:100%;pointer-events:none}
+#home h1{margin-top:18px}
+#tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:26px;background:#05232966;margin-top:18px;margin-bottom:8px}
+#tabs button{min-height:44px;border-radius:22px;font-weight:500}
+#tabs [aria-selected=true]{background:var(--ink);color:#0b3a42;font-weight:600}
+.row{display:grid;grid-template-columns:62px 1fr 56px;align-items:center;gap:12px;width:100%;min-height:88px;text-align:left;border-bottom:1px solid #ffffff1f;padding:12px 0}
+.row .n{font-size:34px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.row .n svg{width:40px;height:40px;display:block}
+.row b{display:block;font-weight:600;font-size:18px;line-height:1.4}
+.row small{display:block;font-size:15px;color:var(--soft);line-height:1.45}
+.row .act{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;justify-self:end;background:#ffffff1f;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.row.ready .act{background:var(--coral);color:#3a0f08}
+.row .act svg{width:24px;height:24px}
+#all{margin-top:24px}#homeNote{min-height:26px;text-align:center;margin:12px 0 0;font-size:16px}
 body{background:#052329;color:var(--ink);font:400 17px/1.55 Anuphan,-apple-system,"Thonburi",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 [hidden]{display:none!important}
 #sea{position:fixed;inset:0;width:100%;height:100%}
-main{position:relative;height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) max(20px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 14px) max(20px,env(safe-area-inset-left))}
+#player{position:fixed;inset:0}main{position:relative;height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) max(20px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 14px) max(20px,env(safe-area-inset-left))}
 header{display:flex;justify-content:space-between;align-items:center;height:44px}
 header b{font-weight:600;font-size:18px}
 .chip{min-height:44px;padding:0 16px;border-radius:22px;background:#0523298c;font-weight:500;font-size:16px}
@@ -73,28 +90,33 @@ th:first-child,td:first-child{text-align:left}
 </style>
 </head>
 <body>
+<section id="home"><div id="depths">
+  <header><b>hemisync</b><button class="chip" id="openInstall" hidden>ติดตั้งแอพ</button></header>
+  <h1>วันนี้จะลงลึกแค่ไหน</h1>
+  <div id="tabs" role="tablist"><button role="tab" id="tabFocus" aria-selected="true" aria-controls="list">ระดับ Focus</button><button role="tab" id="tabGoal" aria-selected="false" aria-controls="list">เป้าหมาย</button></div>
+  <div id="list" role="tabpanel"></div>
+  <p id="homeNote" role="status"></p>
+  <button class="main" id="all"></button>
+</div></section>
+<div id="player" hidden>
 <svg id="sea" aria-hidden="true"></svg>
 <main>
-  <header><b>hemisync</b><button class="chip" id="openInfo">วิธีฟัง</button></header>
+  <header><button class="chip" id="toHome">รายการ</button><button class="chip" id="openInfo">วิธีฟัง</button></header>
   <h1 id="phase">พร้อมดำลง</h1>
   <p id="left">45 นาที</p>
   <div id="dive">
-    <span class="tag" id="tagDeep">ช่วงลึก นาทีที่ 12 ถึง 38</span>
-    <input id="seek" type="range" min="0" max="2700" step="1" value="0" aria-label="ตำแหน่งในเซสชัน">
+    <span class="tag" id="tagDeep"></span>
+    <input id="seek" type="range" min="0" max="100" step="1" value="0" aria-label="ตำแหน่งในเซสชัน">
   </div>
   <p id="note" role="status"></p>
-  <section id="get" hidden>
-    <p id="getText">โหลดเสียงเก็บไว้ในเครื่องครั้งเดียว แล้วฟังได้โดยไม่ต้องใช้เน็ต</p>
-    <div class="bar" id="bar" hidden><i></i></div>
-    <button class="main" id="download">โหลดเสียง 49 MB</button>
-  </section>
-  <section id="controls" hidden>
+  <section id="controls">
     <button id="back" aria-label="ย้อน 15 วินาที"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9a13 13 0 1 1-4 9M8 3v6h6"/><text x="17.5" y="22" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none">15</text></svg></button>
     <button id="play" aria-label="เล่น"><svg viewBox="0 0 42 42" fill="currentColor"><path id="playIcon" d="M13 7.5v27a1.5 1.5 0 0 0 2.3 1.3l21-13.5a1.5 1.5 0 0 0 0-2.6l-21-13.5A1.5 1.5 0 0 0 13 7.5z"/></svg></button>
     <button id="fwd" aria-label="ข้าม 15 วินาที"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M26 9a13 13 0 1 0 4 9M26 3v6h-6"/><text x="16.5" y="22" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none">15</text></svg></button>
   </section>
-  <footer><button class="chip" id="openEars">เช็กหูซ้าย ขวา</button><button class="chip" id="openInstall" hidden>ติดตั้งแอพ</button></footer>
+  <footer><button class="chip" id="openEars">เช็กหูซ้าย ขวา</button></footer>
 </main>
+</div>
 
 <dialog id="install" aria-labelledby="hInstall">
   <h2 id="hInstall">ติดตั้งลงหน้าจอโฮม</h2>
@@ -102,7 +124,7 @@ th:first-child,td:first-child{text-align:left}
   <ol>
     <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M7 11H5v10h14V11h-2"/></svg><span>แตะปุ่มแชร์ ถ้าไม่เห็น ให้แตะปุ่มจุดสามจุดก่อน</span></li>
     <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8m-4-4h8"/></svg><span>เลือก “เพิ่มไปยังหน้าจอโฮม” แล้วแตะ “เพิ่ม”</span></li>
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg><span>เปิดแอพจากหน้าจอโฮมตอนที่ยังมีเน็ต แล้วแตะโหลดเสียง</span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg><span>เปิดแอพจากหน้าจอโฮมตอนที่ยังมีเน็ต แล้วโหลดเซสชันที่ต้องการ</span></li>
   </ol>
   <button class="main" data-close>เข้าใจแล้ว</button>
 </dialog>
@@ -120,42 +142,57 @@ th:first-child,td:first-child{text-align:left}
   <p>ห้ามฟังขณะขับรถหรือใช้เครื่องจักร ถ้าเป็นโรคลมชัก ควรปรึกษาแพทย์ก่อน</p>
   <h3>ตอนนี้ในหูแต่ละข้าง</h3>
   <table><thead><tr><th>ซ้าย (Hz)</th><th>ขวา (Hz)</th><th>ต่างกัน (Hz)</th></tr></thead><tbody id="tones"></tbody></table>
-  <p>สมองรับรู้ส่วนต่างของสองข้างเป็นจังหวะช้าๆ เรียกว่า binaural beat เสียงนี้ทำขึ้นใหม่ตามหลักการในสิทธิบัตรของ Robert Monroe ไม่ใช่เสียงต้นฉบับของ Monroe Institute และผลต่อคลื่นสมองยังไม่มีข้อสรุปทางวิทยาศาสตร์</p>
+  <p>สมองรับรู้ส่วนต่างของสองข้างเป็นจังหวะช้าๆ เรียกว่า binaural beat เสียงและบทพูดทำขึ้นใหม่ ไม่ใช่ต้นฉบับของ Monroe Institute ความถี่ของแต่ละ Focus มาจากตัวเลขที่มีผู้วัดจากเทปแล้วเผยแพร่ไว้โดยไม่ระบุชื่อ เสียงพูดสร้างด้วยคอมพิวเตอร์ ผลต่อคลื่นสมองยังไม่มีข้อสรุปทางวิทยาศาสตร์</p>
   <h3>ถ้าไม่มีเสียง</h3>
   <p>ปิดแอพแล้วเปิดใหม่ ถ้ายังเงียบ ให้รีสตาร์ต iPhone เพราะ iOS 26 มีปัญหานี้กับเว็บแอพบางครั้ง หรือบันทึกไฟล์เสียงไว้เล่นจากแอพไฟล์แทน</p>
   <p>ถ้าหยุดไว้นานขณะล็อกจอ ปุ่มเล่นบนจอล็อกอาจไม่ตอบ ให้เปิดแอพแล้วแตะเล่นอีกครั้ง</p>
-  <button class="plain line" id="save" hidden>บันทึกไฟล์เสียง</button>
+  <button class="plain line" id="save">บันทึกไฟล์เสียง</button>
   <button class="main" data-close style="margin-top:14px">ปิด</button>
 </dialog>
 
 <script>
 {
 const $ = id => document.getElementById(id);
-const TOTAL = 2700, SIZE = 49183148, FILE = 'deep-45.m4a', STORE = 'audio-1';
+const STORE = 'audio-1';
+const SESSIONS = [{"id":"f3","group":"focus","n":"3","title":"Focus 3","about":"ใจนิ่ง สมองสองซีกทำงานไปด้วยกัน","secs":973.7,"size":15820656,"file":"f3.m4a","marks":[[14,60,"F3"],[906,40,"C1"]]},{"id":"f10","group":"focus","n":"10","title":"Focus 10","about":"กายหลับ ใจตื่น","secs":1731.7,"size":28128843,"file":"f10.m4a","marks":[[14,60,"F3"],[476,100,"F10"],[1551,30,"F10"],[1564,100,"C1"]]},{"id":"f12","group":"focus","n":"12","title":"Focus 12","about":"การรับรู้ขยายกว้าง","secs":1469.7,"size":23872553,"file":"f12.m4a","marks":[[14,60,"F3"],[261,100,"F10"],[389,60,"F12"],[1289,30,"F10"],[1302,100,"C1"]]},{"id":"f15","group":"focus","n":"15","title":"Focus 15","about":"ไร้เวลา","secs":1513.3,"size":24582806,"file":"f15.m4a","marks":[[14,60,"F3"],[261,100,"F10"],[389,60,"F12"],[445,60,"F15"],[1333,30,"F10"],[1346,100,"C1"]]},{"id":"f21","group":"focus","n":"21","title":"Focus 21","about":"สะพานสู่โลกอื่น","secs":1648.2,"size":26775271,"file":"f21.m4a","marks":[[14,60,"F3"],[261,100,"F10"],[389,60,"F12"],[445,60,"F15"],[511,60,"F21"],[1468,30,"F10"],[1481,100,"C1"]]},{"id":"f23","group":"focus","n":"23","title":"Focus 23","about":"ผู้ล่วงลับที่ยังสับสน","secs":1633.6,"size":26535801,"file":"f23.m4a","marks":[[14,60,"F3"],[261,100,"F10"],[389,60,"F12"],[446,60,"F15"],[511,60,"F21"],[634,60,"F23"],[1453,30,"F10"],[1466,100,"C1"]]},{"id":"f24","group":"focus","n":"24+","title":"Focus 24 ถึง 26","about":"เขตความเชื่อ 24 ถึง 26","secs":1624.2,"size":26386633,"file":"f24.m4a","marks":[[14,60,"F3"],[261,100,"F10"],[389,60,"F12"],[446,60,"F15"],[511,60,"F21"],[629,60,"F23"],[687,60,"F24"],[920,60,"F25"],[1135,60,"F26"],[1398,30,"F23"],[1409,30,"F21"],[1444,30,"F10"],[1457,100,"C1"]]},{"id":"f27","group":"focus","n":"27","title":"Focus 27","about":"สวนที่พัก The Park","secs":1713.4,"size":27832229,"file":"f27.m4a","marks":[[14,60,"F3"],[261,100,"F10"],[389,60,"F12"],[446,60,"F15"],[511,60,"F21"],[629,60,"F23"],[686,80,"F27"],[1498,60,"F21"],[1533,30,"F10"],[1546,100,"C1"]]},{"id":"obe","group":"goal","n":"","title":"ถอดจิต","about":"ถอดจิต","secs":2064.0,"size":33529757,"file":"obe.m4a","marks":[[14,60,"F3"],[490,100,"F10"],[618,60,"F12"],[1884,30,"F10"],[1897,100,"C1"]]},{"id":"rv","group":"goal","n":"","title":"Remote viewing","about":"Remote viewing","secs":1305.4,"size":21205647,"file":"rv.m4a","marks":[[14,60,"F3"],[272,100,"F10"],[400,60,"F12"],[1100,30,"F10"],[1113,100,"C1"]]},{"id":"guide","group":"goal","n":"","title":"ผู้นำทางภายใน","about":"ผู้นำทางภายใน","secs":1372.3,"size":22290703,"file":"guide.m4a","marks":[[14,60,"F3"],[261,100,"F10"],[389,60,"F12"],[1192,30,"F10"],[1205,100,"C1"]]},{"id":"manifest","group":"goal","n":"","title":"ดึงดูดสิ่งที่ต้องการ","about":"ดึงดูดสิ่งที่ต้องการ","secs":1382.4,"size":22454925,"file":"manifest.m4a","marks":[[14,60,"F3"],[260,100,"F10"],[389,60,"F12"],[445,60,"F15"],[1202,30,"F10"],[1215,100,"C1"]]},{"id":"spoon","group":"goal","n":"","title":"ดัดช้อน","about":"ดัดช้อน","secs":1174.8,"size":19084117,"file":"spoon.m4a","marks":[[14,60,"F3"],[267,100,"F10"],[395,60,"F12"],[1081,60,"C1"]]},{"id":"free","group":"goal","n":"","title":"สมาธิลึก","about":"สมาธิลึก ไม่มีเสียงพูด","secs":2700,"size":49183148,"file":"deep-45.m4a","marks":[[0,1,"surf"],[180,540,"deep"],[2280,240,"up"]]}];
 const PLAY = $('playIcon').getAttribute('d'), PAUSE = 'M12 7h6v28h-6zM24 7h6v28h-6z';
-const LAYERS = [[110, 4, 1.5, 8], [165, 8, 4, 12], [220, 10, 4, 14], [275, 12, 6, 16]];
-const PHASES = [[0, 'ฟังเสียงคลื่น'], [180, 'ค่อยๆ ดำลง'], [720, 'อยู่กับความลึก'], [2280, 'ค่อยๆ ขึ้นมา'], [2520, 'กลับถึงผิวน้ำ']];
+// Centre frequency and left-right difference of every tone, by level
+const F10 = [[100, 1.5], [200, 4], [250, 4], [300, 4]];
+const SETS = {
+  F3: [[50, 1.2], [100, 1.3], [288, 3.6]], F10, F12: [...F10, [400, 10], [500, 10.1], [600, 4.8]],
+  F15: [...F10, [500, 7.05], [630, 7.1], [750, 7]], F21: [...F10.slice(1), [600, 16.2], [750, 15.9], [900, 16.2]],
+  F23: [[400, 3.9], [503, 4], [600, 4], [750, 3.9], [900, 4]], F24: [[50, .75], [400, 3.9], [503, 4], [600, 4], [750, 4], [900, 4]],
+  F25: [[503, 4], [600, 4], [750, 4], [900, 4]], F26: [[400, 3.9], [503, 4.2], [600, 4], [750, 4], [900, 4]],
+  F27: [[50, .8], [400, 4], [503, 4.2], [600, 4], [750, 4], [900, 4]], C1: [[315, 14], [507.5, 15]],
+  surf: [[110, 4], [165, 8], [220, 10], [275, 12]], deep: [[110, 1.5], [165, 4], [220, 4], [275, 6]], up: [[110, 8], [165, 12], [220, 14], [275, 16]]
+};
+const DEPTH = { F3: .16, F10: .4, F12: .52, F15: .64, F21: .76, F23: .84, F24: .89, F25: .93, F26: .97, F27: 1, C1: 0, surf: 0, deep: 1, up: 0 };
+const LABEL = { F3: 'เตรียมตัว', C1: 'กลับมาตื่น', surf: 'ฟังเสียงคลื่น', deep: 'อยู่กับความลึก', up: 'กลับถึงผิวน้ำ' };
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const saved = { get: k => { try { return localStorage.getItem(k) } catch { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch {} } };
 
-let audio = null, blob = null, url = '', busy = false, wantPlay = false, dragging = false, watch = 0, lastSave = 0;
-let pos = Math.min(Math.max(+saved.get('pos') || 0, 0), TOTAL - 5);
+let S = null, TOTAL = 100, audio = null, blob = null, url = '', wantPlay = false, dragging = false, watch = 0, lastSave = 0;
+let pos = 0;
+const keep = () => { if (S) saved.set('pos-' + S.id, pos) };
 
-// The dive: 0 at the surface, 1 at the bottom. Same timing as the sound.
+// How deep the session is at a given second: 0 at the surface, 1 at the bottom
 const ease = x => .5 - .5 * Math.cos(Math.PI * Math.min(Math.max(x, 0), 1));
-const depth = s => ease((s - 180) / 540) - ease((s - 2280) / 240);
-const beat = ([, a, b, c], s) => a + (b - a) * ease((s - 180) / 540) + (c - b) * ease((s - 2280) / 240);
+const depth = s => { let d = 0, max = Math.max(...S.marks.map(m => DEPTH[m[2]])); for (const [at, len, name] of S.marks) d += (DEPTH[name] / max * (max < .3 ? .6 : 1) - d) * ease((s - at) / Math.max(len, 20)); return d };
+const levelAt = s => (S.marks.filter(m => s >= m[0]).pop() || S.marks[0])[2];
 const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 
 let point = () => [0, 0];
 function drawSea() {
+  if (!S || $('player').hidden) return;
   const W = innerWidth, H = innerHeight, box = $('dive').getBoundingClientRect();
   const top = box.top + 46, low = box.bottom - 78, surf = Math.max(top - 34, 40);
   point = s => [28 + (W - 56) * s / TOTAL, top + (low - top) * depth(s)];
   const wavy = (y, a, l) => { let d = `M-60 ${y}`; for (let x = -60; x < W + 60; x += l) d += `q${l / 4} ${-a} ${l / 2} 0t${l / 2} 0`; return d + `V${H}H-60z` };
-  let line = ''; for (let s = 0; s <= TOTAL; s += 15) line += (s ? 'L' : 'M') + point(s).map(v => v.toFixed(1)).join(' ');
+  let line = ''; for (let s = 0; s <= TOTAL; s += TOTAL / 180) line += (s ? 'L' : 'M') + point(s).map(v => v.toFixed(1)).join(' ');
   const weed = (x, h, c) => `<path d="M${x} ${H}q-16 ${-h * .3} 0 ${-h * .55}t-2 ${-h * .45}q18 ${h * .25} 8 ${h * .5}t6 ${h * .5}z" fill="${c}"/>`;
+  const deepest = Math.max(...S.marks.map(m => DEPTH[m[2]])), a = S.marks.find(m => DEPTH[m[2]] === deepest), z = S.marks[S.marks.indexOf(a) + 1];
+  $('tagDeep').textContent = `ลึกสุด นาทีที่ ${Math.round((a[0] + a[1]) / 60)} ถึง ${Math.round((z ? z[0] : TOTAL) / 60)}`;
   $('sea').setAttribute('viewBox', `0 0 ${W} ${H}`);
   $('sea').innerHTML = `<defs>
     <linearGradient id="g0" x2="0" y2="1"><stop stop-color="#17636b"/><stop offset="1" stop-color="#1c757b"/></linearGradient>
@@ -184,8 +221,9 @@ function render() {
   const [x, y] = point(pos), playing = wantPlay;
   $('mark')?.setAttribute('transform', `translate(${x} ${y})`);
   $('doneBox')?.setAttribute('width', x);
-  $('phase').textContent = !blob ? 'ดำลงสู่ความนิ่ง' : pos < 1 && !playing ? 'พร้อมดำลง' : PHASES.filter(p => pos >= p[0]).pop()[1];
-  $('left').textContent = pos < 1 ? 'สมาธิลึก 45 นาที' : 'เหลือ ' + clock(TOTAL - pos);
+  const lv = levelAt(pos), name = LABEL[lv] || lv.replace('F', 'Focus ');
+  $('phase').textContent = pos < 1 && !playing ? S.title : S.id === 'f3' && lv === 'F3' ? 'Focus 3' : name;
+  $('left').textContent = pos < 1 ? S.about + ' ' + Math.round(TOTAL / 60) + ' นาที' : (S.title === name ? '' : S.title + ' ') + 'เหลือ ' + clock(TOTAL - pos);
   if (!dragging) $('seek').value = pos;
   $('seek').setAttribute('aria-valuetext', 'นาทีที่ ' + clock(pos));
   $('playIcon').setAttribute('d', playing ? PAUSE : PLAY);
@@ -194,7 +232,7 @@ function render() {
   if ($('info').open) drawTones();
 }
 function drawTones() {
-  $('tones').innerHTML = LAYERS.map(l => { const b = beat(l, pos); return `<tr><td>${(l[0] - b / 2).toFixed(2)}</td><td>${(l[0] + b / 2).toFixed(2)}</td><td>${b.toFixed(2)}</td></tr>` }).join('');
+  $('tones').innerHTML = SETS[levelAt(pos)].map(([c, b]) => `<tr><td>${(c - b / 2).toFixed(2)}</td><td>${(c + b / 2).toFixed(2)}</td><td>${b.toFixed(2)}</td></tr>`).join('');
 }
 const say = t => { $('note').textContent = t };
 
@@ -216,11 +254,11 @@ function start(retry) {
   a.ontimeupdate = () => {
     if (!placed || dragging || a.seeking) return;
     pos = Math.min(a.currentTime, TOTAL); render();
-    if (Date.now() - lastSave > 4000) { lastSave = Date.now(); saved.set('pos', pos); tellPhone() }
+    if (Date.now() - lastSave > 4000) { lastSave = Date.now(); keep(); tellPhone() }
   };
   a.onplay = () => { wantPlay = true; render() };
-  a.onpause = () => { if (!a.ended) { clearTimeout(watch); wantPlay = false; saved.set('pos', pos); render() } };
-  a.onended = () => { wantPlay = false; pos = 0; saved.set('pos', 0); drop(); render(); say('จบแล้ว ค่อยๆ ขยับตัวก่อนลุกนะ') };
+  a.onpause = () => { if (!a.ended) { clearTimeout(watch); wantPlay = false; keep(); render() } };
+  a.onended = () => { wantPlay = false; pos = 0; keep(); drop(); render(); say('จบแล้ว ค่อยๆ ขยับตัวก่อนลุกนะ') };
   a.onerror = () => failed(retry);
   a.play().then(() => {
     tellPhone();
@@ -237,18 +275,17 @@ function resume() {
   if (audio && audio.src && !audio.error && Date.now() - pausedAt < 20000) { wantPlay = true; audio.play().catch(() => start()); render() } else start();
 }
 let pausedAt = 0;
-function pause() { pausedAt = Date.now(); clearTimeout(watch); wantPlay = false; audio?.pause(); saved.set('pos', pos); render() }
+function pause() { pausedAt = Date.now(); clearTimeout(watch); wantPlay = false; audio?.pause(); keep(); render() }
 function go(s) {
   pos = Math.min(Math.max(s, 0), TOTAL - 1);
   if (audio && audio.readyState) audio.currentTime = pos; else if (audio) drop();
-  saved.set('pos', pos); render(); tellPhone();
+  keep(); render(); tellPhone();
 }
 function tellPhone() {
   if (!('mediaSession' in navigator) || !audio) return;
   try { navigator.mediaSession.setPositionState({ duration: TOTAL, playbackRate: 1, position: pos }) } catch {}
 }
 if ('mediaSession' in navigator) {
-  navigator.mediaSession.metadata = new MediaMetadata({ title: 'สมาธิลึก 45 นาที', artist: 'hemisync', artwork: [{ src: new URL('icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' }] });
   const on = (n, f) => { try { navigator.mediaSession.setActionHandler(n, f) } catch {} };
   on('play', resume); on('pause', pause);
   on('seekbackward', e => go(pos - (e.seekOffset || 15))); on('seekforward', e => go(pos + (e.seekOffset || 15))); on('seekto', e => go(e.seekTime));
@@ -260,40 +297,79 @@ $('fwd').onclick = () => go(pos + 15);
 $('seek').oninput = e => { dragging = true; pos = +e.target.value; render() };
 $('seek').onchange = e => { dragging = false; go(+e.target.value) };
 
-// Keep the sound on the phone
-function ready(b) {
-  blob = b; $('get').hidden = true; $('controls').hidden = false; $('save').hidden = false;
-  drawSea();
+// Sessions kept on the phone
+const have = new Set(), load = {};
+const icon = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const DOWN = icon('<path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/>'), GO = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 4.8v14.4a1 1 0 0 0 1.5.9l11.3-7.2a1 1 0 0 0 0-1.8L9.5 3.9A1 1 0 0 0 8 4.8z"/></svg>';
+const PICS = {
+  obe: '<path d="M3 20h18M6 17h12"/><path d="M8 11c3-5 8-5 10-8"/><circle cx="6" cy="12" r="2"/>', rv: '<path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.600"/>',
+  guide: '<circle cx="8" cy="8" r="3"/><circle cx="16.500" cy="7" r="3"/><path d="M3 20c0-5 2-7 5-7s5 2 5 7M14 12.500c4-1 7 2 7 7"/>', manifest: '<path d="m12 3 2.600 6 6.400.500-4.900 4.200 1.500 6.300L12 16.600 6.400 20l1.500-6.300L3 9.500 9.400 9z"/>',
+  spoon: '<ellipse cx="7" cy="6.500" rx="3" ry="4"/><path d="M8 10.500c1 5 4 3 7 5s3 4 6 5"/>', free: '<path d="M2 9q2.500-3 5 0t5 0 5 0 5 0M2 15q2.500-3 5 0t5 0 5 0 5 0"/>'
+};
+const mb = n => Math.round(n / 1048576);
+let tab = saved.get('tab') || 'focus';
+function list() {
+  $('tabFocus').setAttribute('aria-selected', tab === 'focus'); $('tabGoal').setAttribute('aria-selected', tab === 'goal');
+  $('list').innerHTML = SESSIONS.filter(x => x.group === tab).map(x => {
+    const on = have.has(x.id), p = load[x.id];
+    return `<button class="row ${on ? 'ready' : ''}" data-id="${x.id}" aria-label="${x.title} ${on ? 'เปิด' : p != null ? 'กำลังโหลด' : 'โหลด ' + mb(x.size) + ' MB'}"><span class="n">${x.n || icon(PICS[x.id])}</span><span><b>${x.about}</b><small>${Math.round(x.secs / 60)} นาที${on ? '' : ', ' + mb(x.size) + ' MB'}</small></span><span class="act">${on ? GO : p != null ? p + '%' : DOWN}</span></button>`;
+  }).join('');
+  const rest = SESSIONS.filter(x => !have.has(x.id));
+  $('all').hidden = !rest.length;
+  $('all').textContent = queue.length || active ? 'หยุดโหลด' : `โหลดทั้งหมด ${mb(rest.reduce((a, x) => a + x.size, 0))} MB`;
 }
-async function download() {
-  if (busy) return;
-  busy = true;
-  const btn = $('download'), bar = $('bar');
-  btn.hidden = true; bar.hidden = false; say('');
+const queue = []; let active = null, stop = null;
+async function fetchOne(x) {
+  const res = await fetch(x.file, { cache: 'no-store', signal: stop.signal });
+  if (!res.ok) throw new Error(res.status);
+  const parts = [], reader = res.body.getReader(); let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read(); if (done) break;
+    parts.push(value); got += value.length;
+    const p = Math.min(99, Math.floor(100 * got / x.size));
+    if (p !== load[x.id]) { load[x.id] = p; const el = document.querySelector(`[data-id=${x.id}] .act`); if (el) el.textContent = p + '%' }
+  }
+  if (got < x.size) throw new Error('size');
+  await (await caches.open(STORE)).put(x.file, new Response(new Blob(parts, { type: 'audio/mp4' }), { headers: { 'Content-Type': 'audio/mp4' } }));
+}
+async function pump() {
+  if (active) return;
   let lock; try { lock = await navigator.wakeLock?.request('screen') } catch {}
-  try {
-    navigator.storage?.persist?.().catch(() => {});
-    const res = await fetch(FILE, { cache: 'no-store' });
-    if (!res.ok) throw new Error(res.status);
-    const parts = [], reader = res.body.getReader(); let got = 0;
-    for (;;) {
-      const { done, value } = await reader.read(); if (done) break;
-      parts.push(value); got += value.length;
-      bar.firstElementChild.style.width = 100 * got / SIZE + '%';
-      $('getText').textContent = `กำลังโหลด ${Math.min(100, Math.floor(100 * got / SIZE))}% เปิดหน้านี้ค้างไว้`;
-    }
-    if (got < SIZE) throw new Error('size');
-    const b = new Blob(parts, { type: 'audio/mp4' });
-    await (await caches.open(STORE)).put(FILE, new Response(b, { headers: { 'Content-Type': 'audio/mp4' } }));
-    ready(b); say(navigator.serviceWorker?.controller ? 'เก็บไว้ในเครื่องแล้ว ฟังได้โดยไม่ต้องใช้เน็ต' : 'โหลดเสร็จแล้ว');
-  } catch (e) {
-    $('getText').textContent = e.name === 'QuotaExceededError' ? 'พื้นที่ในเครื่องไม่พอ ลบบางอย่างแล้วลองใหม่' : 'โหลดไม่สำเร็จ เช็กเน็ตแล้วลองใหม่';
-    btn.textContent = 'ลองโหลดอีกครั้ง'; btn.hidden = false; bar.hidden = true;
-  } finally { busy = false; lock?.release() }
+  navigator.storage?.persist?.().catch(() => {});
+  while (queue.length) {
+    active = queue.shift(); stop = new AbortController(); load[active.id] = 0; list();
+    $('homeNote').textContent = 'กำลังโหลด เปิดหน้านี้ค้างไว้';
+    try { await fetchOne(active); have.add(active.id); $('homeNote').textContent = 'เก็บไว้ในเครื่องแล้ว ฟังได้โดยไม่ต้องใช้เน็ต' }
+    catch (e) { queue.length = 0; $('homeNote').textContent = e.name === 'AbortError' ? 'หยุดโหลดแล้ว' : e.name === 'QuotaExceededError' ? 'พื้นที่ในเครื่องไม่พอ ลบบางอย่างแล้วลองใหม่' : 'โหลดไม่สำเร็จ เช็กเน็ตแล้วลองใหม่' }
+    delete load[active.id]; active = null; list();
+  }
+  lock?.release();
 }
-$('download').onclick = download;
+$('all').onclick = () => {
+  if (active) { queue.length = 0; stop.abort(); return }
+  queue.push(...SESSIONS.filter(x => !have.has(x.id))); pump();
+};
+$('list').onclick = e => {
+  const row = e.target.closest('.row'); if (!row) return;
+  const x = SESSIONS.find(y => y.id === row.dataset.id);
+  if (have.has(x.id)) openSession(x);
+  else if (active !== x && !queue.includes(x)) { queue.push(x); load[x.id] = 0; list(); pump() }
+};
+for (const [id, name] of [['tabFocus', 'focus'], ['tabGoal', 'goal']]) $(id).onclick = () => { tab = name; saved.set('tab', tab); list() };
+async function openSession(x) {
+  if (S !== x) {
+    const hit = await (await caches.open(STORE)).match(x.file), b = hit && await hit.blob();
+    if (!b) { have.delete(x.id); return list() }
+    drop(); wantPlay = false; blob = new Blob([b], { type: 'audio/mp4' }); S = x; TOTAL = x.secs;
+    pos = Math.min(Math.max(+saved.get('pos-' + x.id) || 0, 0), TOTAL - 5);
+    $('seek').max = Math.round(TOTAL);
+    if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: x.title, artist: 'hemisync', artwork: [{ src: new URL('icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' }] });
+  }
+  say(''); $('home').hidden = true; $('player').hidden = false; drawSea();
+}
+$('toHome').onclick = () => { $('player').hidden = true; $('home').hidden = false; list() };
 $('save').onclick = async () => {
-  const f = new File([blob], 'hemisync-45.m4a', { type: 'audio/mp4' });
+  const f = new File([blob], `hemisync-${S.id}.m4a`, { type: 'audio/mp4' });
   try {
     if (navigator.canShare?.({ files: [f] })) return await navigator.share({ files: [f] });
     const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click();
@@ -324,14 +400,17 @@ $('openInfo').onclick = () => show('info'); $('openEars').onclick = () => show('
 document.querySelectorAll('dialog').forEach(d => d.onclick = e => { if (e.target === d || e.target.closest('[data-close]')) d.close() });
 $('ears').onclose = () => { ear?.pause(); document.querySelectorAll('.ears .on').forEach(o => o.classList.remove('on')) };
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  const old = navigator.serviceWorker.controller;      // a newer app version has arrived: show it unless something is running
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (old && !wantPlay && !active && $('player').hidden) location.reload() });
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
 new ResizeObserver(drawSea).observe($('dive'));
-document.addEventListener('visibilitychange', () => { if (audio && document.visibilityState === 'hidden') saved.set('pos', pos) });
+document.addEventListener('visibilitychange', () => { if (audio && document.visibilityState === 'hidden') keep() });
 (async () => {
-  let b = null;
-  try { const hit = await (await caches.open(STORE)).match(FILE); if (hit) b = await hit.blob() } catch {}
-  if (b && b.size >= SIZE) ready(new Blob([b], { type: 'audio/mp4' })); else { $('get').hidden = false; drawSea() }
-  if (ios && !installed) { $('openInstall').hidden = false; if (!b) show('install') }
+  try { const c = await caches.open(STORE); for (const x of SESSIONS) if (await c.match(x.file)) have.add(x.id) } catch {}
+  list();
+  if (ios && !installed) { $('openInstall').hidden = false; if (!have.size) show('install') }
 })();
 }
 </script>
