@@ -53,7 +53,7 @@ h1{margin:clamp(14px,4vh,40px) 0 0;font-size:clamp(32px,10vw,46px);line-height:1
 #seek::-webkit-slider-thumb{-webkit-appearance:none;width:56px;height:100%}
 #dive:has(#seek:focus-visible){outline:3px solid var(--ink);outline-offset:-6px;border-radius:16px}
 .tag{position:absolute;font-size:14px;color:var(--soft);pointer-events:none;white-space:nowrap}
-#controls{display:flex;justify-content:center;align-items:center;gap:34px;height:96px}
+#controls{display:flex;justify-content:center;align-items:center;gap:34px;height:112px}
 #controls button{width:60px;height:60px;border-radius:50%;display:grid;place-items:center}
 #controls #play{width:88px;height:88px;background:var(--coral);color:#3a0f08}
 #controls button:active{transform:scale(.95)}
@@ -64,6 +64,9 @@ h1{margin:clamp(14px,4vh,40px) 0 0;font-size:clamp(32px,10vw,46px);line-height:1
 .bar{height:8px;border-radius:4px;background:#ffffff33;overflow:hidden;max-width:420px;margin:0 auto 12px}
 .bar i{display:block;height:100%;width:0;background:var(--coral)}
 footer{display:flex;justify-content:center;gap:10px;margin-top:12px}
+#lens{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;border-radius:26px;background:#021419b3;width:100%;max-width:420px;margin:8px auto 0}
+#lens button{min-height:44px;border-radius:22px;font-size:16px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+#lens [aria-checked=true]{background:var(--ink);color:#0b3a42;font-weight:600}
 #note{min-height:26px;text-align:center;font-size:16px;margin:0}
 dialog{border:0;color:var(--ink);background:var(--sheet);width:100%;max-width:560px;margin:auto auto 0;border-radius:26px 26px 0 0;padding:22px 22px calc(env(safe-area-inset-bottom) + 22px);max-height:88%;overflow-y:auto;overscroll-behavior:contain}
 dialog::backdrop{background:#02141999}
@@ -109,6 +112,7 @@ th:first-child,td:first-child{text-align:left}
     <input id="seek" type="range" min="0" max="100" step="1" value="0" aria-label="ตำแหน่งในเซสชัน">
   </div>
   <p id="note" role="status"></p>
+  <div id="lens" role="radiogroup" aria-label="ความยาว"></div>
   <section id="controls">
     <button id="back" aria-label="ย้อน 15 วินาที"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9a13 13 0 1 1-4 9M8 3v6h6"/><text x="17.5" y="22" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none">15</text></svg></button>
     <button id="play" aria-label="เล่น"><svg viewBox="0 0 42 42" fill="currentColor"><path id="playIcon" d="M13 7.5v27a1.5 1.5 0 0 0 2.3 1.3l21-13.5a1.5 1.5 0 0 0 0-2.6l-21-13.5A1.5 1.5 0 0 0 13 7.5z"/></svg></button>
@@ -139,6 +143,7 @@ th:first-child,td:first-child{text-align:left}
 <dialog id="info" aria-labelledby="hInfo">
   <h2 id="hInfo">วิธีฟัง</h2>
   <p>ใส่หูฟังสเตอริโอทั้งสองข้าง นอนหรือนั่งสบายๆ แล้วเปิดเสียงเบาๆ พอได้ยินชัด ถ้าใช้ AirPods ให้ปิดเสียงตามตำแหน่ง</p>
+  <p>เลือกความยาวได้ 30, 60 หรือ 90 นาที หรือทั้งคืน 8 ชั่วโมง ช่วงลึกจะยาวขึ้น ส่วนคำนำและการนับกลับเล่นแค่ครั้งเดียว</p>
   <p>ห้ามฟังขณะขับรถหรือใช้เครื่องจักร ถ้าเป็นโรคลมชัก ควรปรึกษาแพทย์ก่อน</p>
   <h3>ตอนนี้ในหูแต่ละข้าง</h3>
   <table><thead><tr><th>ซ้าย (Hz)</th><th>ขวา (Hz)</th><th>ต่างกัน (Hz)</th></tr></thead><tbody id="tones"></tbody></table>
@@ -154,7 +159,7 @@ th:first-child,td:first-child{text-align:left}
 {
 const $ = id => document.getElementById(id);
 const STORE = 'audio-1';
-const SESSIONS = [{"id":"f3","group":"focus","n":"3","title":"Focus 3","about":"ใจนิ่ง สมองสองซีกทำงานไปด้วยกัน","secs":973.7,"size":15820656,"file":"f3.m4a","marks":[[14,60,"F3"],[906,40,"C1"]]},{"id":"f10","group":"focus","n":"10","title":"Focus 10","about":"กายหลับ ใจตื่น","secs":1731.7,"size":28128843,"file":"f10.m4a","marks":[[14,60,"F3"],[476,100,"F10"],[1551,30,"F10"],[1564,100,"C1"]]},{"id":"f12","group":"focus","n":"12","title":"Focus 12","about":"การรับรู้ขยายกว้าง","secs":1469.7,"size":23872553,"file":"f12.m4a","marks":[[14,60,"F3"],[261,100,"F10"],[389,60,"F12"],[1289,30,"F10"],[1302,100,"C1"]]},{"id":"f15","group":"focus","n":"15","title":"Focus 15","about":"ไร้เวลา","secs":1513.3,"size":24582806,"file":"f15.m4a","marks":[[14,60,"F3"],[261,100,"F10"],[389,60,"F12"],[445,60,"F15"],[1333,30,"F10"],[1346,100,"C1"]]},{"id":"f21","group":"focus","n":"21","title":"Focus 21","about":"สะพานสู่โลกอื่น","secs":1648.2,"size":26775271,"file":"f21.m4a","marks":[[14,60,"F3"],[261,100,"F10"],[389,60,"F12"],[445,60,"F15"],[511,60,"F21"],[1468,30,"F10"],[1481,100,"C1"]]},{"id":"f23","group":"focus","n":"23","title":"Focus 23","about":"ผู้ล่วงลับที่ยังสับสน","secs":1633.6,"size":26535801,"file":"f23.m4a","marks":[[14,60,"F3"],[261,100,"F10"],[389,60,"F12"],[446,60,"F15"],[511,60,"F21"],[634,60,"F23"],[1453,30,"F10"],[1466,100,"C1"]]},{"id":"f24","group":"focus","n":"24+","title":"Focus 24 ถึง 26","about":"เขตความเชื่อ 24 ถึง 26","secs":1624.2,"size":26386633,"file":"f24.m4a","marks":[[14,60,"F3"],[261,100,"F10"],[389,60,"F12"],[446,60,"F15"],[511,60,"F21"],[629,60,"F23"],[687,60,"F24"],[920,60,"F25"],[1135,60,"F26"],[1398,30,"F23"],[1409,30,"F21"],[1444,30,"F10"],[1457,100,"C1"]]},{"id":"f27","group":"focus","n":"27","title":"Focus 27","about":"สวนที่พัก The Park","secs":1713.4,"size":27832229,"file":"f27.m4a","marks":[[14,60,"F3"],[261,100,"F10"],[389,60,"F12"],[446,60,"F15"],[511,60,"F21"],[629,60,"F23"],[686,80,"F27"],[1498,60,"F21"],[1533,30,"F10"],[1546,100,"C1"]]},{"id":"obe","group":"goal","n":"","title":"ถอดจิต","about":"ถอดจิต","secs":2064.0,"size":33529757,"file":"obe.m4a","marks":[[14,60,"F3"],[490,100,"F10"],[618,60,"F12"],[1884,30,"F10"],[1897,100,"C1"]]},{"id":"rv","group":"goal","n":"","title":"Remote viewing","about":"Remote viewing","secs":1305.4,"size":21205647,"file":"rv.m4a","marks":[[14,60,"F3"],[272,100,"F10"],[400,60,"F12"],[1100,30,"F10"],[1113,100,"C1"]]},{"id":"guide","group":"goal","n":"","title":"ผู้นำทางภายใน","about":"ผู้นำทางภายใน","secs":1372.3,"size":22290703,"file":"guide.m4a","marks":[[14,60,"F3"],[261,100,"F10"],[389,60,"F12"],[1192,30,"F10"],[1205,100,"C1"]]},{"id":"manifest","group":"goal","n":"","title":"ดึงดูดสิ่งที่ต้องการ","about":"ดึงดูดสิ่งที่ต้องการ","secs":1382.4,"size":22454925,"file":"manifest.m4a","marks":[[14,60,"F3"],[260,100,"F10"],[389,60,"F12"],[445,60,"F15"],[1202,30,"F10"],[1215,100,"C1"]]},{"id":"spoon","group":"goal","n":"","title":"ดัดช้อน","about":"ดัดช้อน","secs":1174.8,"size":19084117,"file":"spoon.m4a","marks":[[14,60,"F3"],[267,100,"F10"],[395,60,"F12"],[1081,60,"C1"]]},{"id":"free","group":"goal","n":"","title":"สมาธิลึก","about":"สมาธิลึก ไม่มีเสียงพูด","secs":2700,"size":49183148,"file":"deep-45.m4a","marks":[[0,1,"surf"],[180,540,"deep"],[2280,240,"up"]]}];
+const SESSIONS = [{"id":"f3","group":"focus","n":"3","title":"Focus 3","about":"ใจนิ่ง สมองสองซีกทำงานไปด้วยกัน","secs":998.8,"size":16230156,"file":"f3-2.m4a","marks":[[14,60,"F3"],[931,40,"C1"]],"loop":24371},{"id":"f10","group":"focus","n":"10","title":"Focus 10","about":"กายหลับ ใจตื่น","secs":1666.7,"size":27085864,"file":"f10-2.m4a","marks":[[14,60,"F3"],[476,100,"F10"],[1486,30,"F10"],[1499,100,"C1"]],"loop":42153},{"id":"f12","group":"focus","n":"12","title":"Focus 12","about":"การรับรู้ขยายกว้าง","secs":1384.7,"size":22498352,"file":"f12-2.m4a","marks":[[14,60,"F3"],[261,100,"F10"],[389,60,"F12"],[1204,30,"F10"],[1217,100,"C1"]],"loop":36586},{"id":"f15","group":"focus","n":"15","title":"Focus 15","about":"ไร้เวลา","secs":1448.3,"size":23532230,"file":"f15-2.m4a","marks":[[14,60,"F3"],[261,100,"F10"],[389,60,"F12"],[445,60,"F15"],[1268,30,"F10"],[1281,100,"C1"]],"loop":38800},{"id":"f21","group":"focus","n":"21","title":"Focus 21","about":"สะพานสู่โลกอื่น","secs":1563.2,"size":25399216,"file":"f21-2.m4a","marks":[[14,60,"F3"],[261,100,"F10"],[389,60,"F12"],[445,60,"F15"],[511,60,"F21"],[1383,30,"F10"],[1396,100,"C1"]],"loop":43382},{"id":"f23","group":"focus","n":"23","title":"Focus 23","about":"ผู้ล่วงลับที่ยังสับสน","secs":1608.6,"size":26137848,"file":"f23-2.m4a","marks":[[14,60,"F3"],[261,100,"F10"],[389,60,"F12"],[446,60,"F15"],[511,60,"F21"],[634,60,"F23"],[1428,30,"F10"],[1441,100,"C1"]],"loop":44899},{"id":"f24","group":"focus","n":"24+","title":"Focus 24 ถึง 26","about":"เขตความเชื่อ 24 ถึง 26","secs":1579.2,"size":25660544,"file":"f24-2.m4a","marks":[[14,60,"F3"],[261,100,"F10"],[389,60,"F12"],[446,60,"F15"],[511,60,"F21"],[629,60,"F23"],[687,60,"F24"],[920,60,"F25"],[1135,60,"F26"],[1353,30,"F23"],[1364,30,"F21"],[1399,30,"F10"],[1412,100,"C1"]],"loop":51116},{"id":"f27","group":"focus","n":"27","title":"Focus 27","about":"สวนที่พัก The Park","secs":1648.4,"size":26781718,"file":"f27-2.m4a","marks":[[14,60,"F3"],[261,100,"F10"],[389,60,"F12"],[446,60,"F15"],[511,60,"F21"],[629,60,"F23"],[686,80,"F27"],[1433,60,"F21"],[1468,30,"F10"],[1481,100,"C1"]],"loop":45165},{"id":"obe","group":"goal","n":"","title":"ถอดจิต","about":"ถอดจิต","secs":2039.1,"size":33134969,"file":"obe-2.m4a","marks":[[14,60,"F3"],[490,100,"F10"],[618,60,"F12"],[1859,30,"F10"],[1872,100,"C1"]],"loop":64796},{"id":"rv","group":"goal","n":"","title":"Remote viewing","about":"Remote viewing","secs":1390.4,"size":22593584,"file":"rv-2.m4a","marks":[[14,60,"F3"],[272,100,"F10"],[400,60,"F12"],[1185,30,"F10"],[1198,100,"C1"]],"loop":43506},{"id":"guide","group":"goal","n":"","title":"ผู้นำทางภายใน","about":"ผู้นำทางภายใน","secs":1307.3,"size":21243410,"file":"guide-2.m4a","marks":[[14,60,"F3"],[261,100,"F10"],[389,60,"F12"],[1127,30,"F10"],[1140,100,"C1"]],"loop":37460},{"id":"manifest","group":"goal","n":"","title":"ดึงดูดสิ่งที่ต้องการ","about":"ดึงดูดสิ่งที่ต้องการ","secs":1407.4,"size":22868366,"file":"manifest-2.m4a","marks":[[14,60,"F3"],[260,100,"F10"],[389,60,"F12"],[445,60,"F15"],[1227,30,"F10"],[1240,100,"C1"]],"loop":41282},{"id":"spoon","group":"goal","n":"","title":"ดัดช้อน","about":"ดัดช้อน","secs":1269.9,"size":20633277,"file":"spoon-2.m4a","marks":[[14,60,"F3"],[267,100,"F10"],[395,60,"F12"],[1176,60,"C1"]],"loop":43007},{"id":"free","group":"goal","n":"","title":"สมาธิลึก","about":"สมาธิลึก ไม่มีเสียงพูด","secs":1159.0,"size":18805958,"file":"free-2.m4a","marks":[[14,20,"surf"],[174,420,"deep"],[834,200,"up"]],"loop":28166}];
 const PLAY = $('playIcon').getAttribute('d'), PAUSE = 'M12 7h6v28h-6zM24 7h6v28h-6z';
 // Centre frequency and left-right difference of every tone, by level
 const F10 = [[100, 1.5], [200, 4], [250, 4], [300, 4]];
@@ -172,15 +177,62 @@ const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform 
 const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const saved = { get: k => { try { return localStorage.getItem(k) } catch { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch {} } };
 
-let S = null, TOTAL = 100, audio = null, blob = null, url = '', wantPlay = false, dragging = false, watch = 0, lastSave = 0;
+// Make a longer m4a by repeating the two-minute loop inside a session. Frames are copied, not re-encoded,
+// and the loop was rendered so that its end runs into its own beginning.
+const LOOP_FRAMES = 5168, LOOP_SECS = LOOP_FRAMES * 1024 / 44100;
+async function stretch(file, loop, times) {
+  const head = new Uint8Array(await file.slice(0, 1 << 20).arrayBuffer()), v = new DataView(head.buffer);
+  const name = o => String.fromCharCode(...head.subarray(o + 4, o + 8));
+  const box = (path, from = 0, to = head.length) => {
+    const [want, ...rest] = path.split('/');
+    for (let o = from; o + 8 <= to; o += v.getUint32(o)) if (name(o) === want) return rest.length ? box(rest.join('/'), o + 8, o + v.getUint32(o)) : [o, v.getUint32(o)];
+    throw new Error('no ' + want);
+  };
+  const copy = path => { const [o, n] = box(path); return head.slice(o, o + n) };
+  const put = (b, o, x) => { new DataView(b.buffer).setUint32(o, x); return b };
+  const make = (type, ...kids) => {
+    const n = 8 + kids.reduce((a, k) => a + k.length, 0), b = put(new Uint8Array(n), 0, n); let o = 8;
+    for (let i = 0; i < 4; i++) b[4 + i] = type.charCodeAt(i);
+    for (const k of kids) { b.set(k, o); o += k.length }
+    return b;
+  };
+  const words = list => { const b = new Uint8Array(list.length * 4), d = new DataView(b.buffer); for (let i = 0; i < list.length; i++) d.setUint32(i * 4, list[i]); return b };
+  const S = 'moov/trak/mdia/minf/stbl/', [z] = box(S + 'stsz'), count = v.getUint32(z + 16), size = i => v.getUint32(z + 20 + 4 * i);
+  const start = v.getUint32(box(S + 'stco')[0] + 16), a = loop + 2, b = a + LOOP_FRAMES;
+  let at = start, pa = 0, pb = 0; const first = [], mid = [], last = [];
+  for (let i = 0; i < count; i++) { if (i === a) pa = at; if (i === b) pb = at; (i < a ? first : i < b ? mid : last).push(size(i)); at += size(i) }
+  let sizes = first; for (let i = 0; i < times; i++) sizes = sizes.concat(mid); sizes = sizes.concat(last);
+  const frames = sizes.length, extra = (times - 1) * LOOP_FRAMES * 1024, PER = 32, chunks = Math.ceil(frames / PER);
+  const longer = (path, o, rate) => { const c = copy(path); return put(c, o, new DataView(c.buffer).getUint32(o) + Math.round(extra * rate / 44100)) };
+  const [mv] = box('moov/mvhd'), [md] = box('moov/trak/mdia/mdhd'), ms = v.getUint32(mv + 20), hz = v.getUint32(md + 20);
+  const stts = copy(S + 'stts'), entries = new DataView(stts.buffer).getUint32(12);
+  if (hz !== 44100 || new DataView(stts.buffer).getUint32(20) !== 1024) throw new Error('format');
+  put(stts, 16, new DataView(stts.buffer).getUint32(16) + (times - 1) * LOOP_FRAMES);
+  const tail = frames % PER, stsc = tail && chunks > 1 ? [0, 2, 1, PER, 1, chunks, tail, 1] : [0, 1, 1, tail && chunks === 1 ? tail : PER, 1];
+  const moov = offsets => make('moov', longer('moov/mvhd', 24, ms), make('trak', longer('moov/trak/tkhd', 28, ms), make('edts', longer('moov/trak/edts/elst', 16, ms)),
+    make('mdia', longer('moov/trak/mdia/mdhd', 24, hz), copy('moov/trak/mdia/hdlr'), make('minf', copy('moov/trak/mdia/minf/smhd'), copy('moov/trak/mdia/minf/dinf'),
+      make('stbl', copy(S + 'stsd'), stts, make('stsc', words(stsc)), make('stsz', words([0, 0, frames]), words(sizes)), make('stco', words([0, chunks]), words(offsets)))))));
+  const offsets = new Array(chunks).fill(0), ftyp = copy('ftyp');
+  let o = ftyp.length + moov(offsets).length + 8, total = 0;
+  for (let i = 0; i < frames; i++) { if (i % PER === 0) offsets[i / PER] = o; o += sizes[i]; total += sizes[i] }
+  const mdat = put(new Uint8Array([0, 0, 0, 0, 109, 100, 97, 116]), 0, total + 8), body = file.slice(pa, pb);
+  return new Blob([ftyp, moov(offsets), mdat, file.slice(start, pa), ...Array(times).fill(body), file.slice(pb, at)], { type: 'audio/mp4' });
+}
+
+const LENS = [30, 60, 90, 480];
+let len = LENS.includes(+saved.get('len')) ? +saved.get('len') : 60;
+const times = (x, l) => Math.max(1, 1 + Math.round((l * 60 - x.secs) / LOOP_SECS));
+const secsOf = (x, l) => x.secs + (times(x, l) - 1) * LOOP_SECS;
+const lenName = (x, l) => { const m = secsOf(x, l) / 60; return l === 480 ? 'ทั้งคืน' : (Math.abs(m - l) <= 1.5 ? l : Math.round(m)) + ' นาที' };
+let S = null, base = null, marks = [], TOTAL = 100, audio = null, blob = null, url = '', wantPlay = false, dragging = false, watch = 0, lastSave = 0;
 let pos = 0;
-const keep = () => { if (S) saved.set('pos-' + S.id, pos) };
+const keep = () => { if (S) saved.set('pos-' + S.id + '-' + len, pos) };
 
 // How deep the session is at a given second: 0 at the surface, 1 at the bottom
 const ease = x => .5 - .5 * Math.cos(Math.PI * Math.min(Math.max(x, 0), 1));
-const depth = s => { let d = 0, max = Math.max(...S.marks.map(m => DEPTH[m[2]])); for (const [at, len, name] of S.marks) d += (DEPTH[name] / max * (max < .3 ? .6 : 1) - d) * ease((s - at) / Math.max(len, 20)); return d };
-const levelAt = s => (S.marks.filter(m => s >= m[0]).pop() || S.marks[0])[2];
-const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+const depth = s => { let d = 0, max = Math.max(...marks.map(m => DEPTH[m[2]])); for (const [at, len, name] of marks) d += (DEPTH[name] / max * (max < .3 ? .6 : 1) - d) * ease((s - at) / Math.max(len, 20)); return d };
+const levelAt = s => (marks.filter(m => s >= m[0]).pop() || marks[0])[2];
+const clock = s => (s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') : Math.floor(s / 60)) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 
 let point = () => [0, 0];
 function drawSea() {
@@ -191,8 +243,8 @@ function drawSea() {
   const wavy = (y, a, l) => { let d = `M-60 ${y}`; for (let x = -60; x < W + 60; x += l) d += `q${l / 4} ${-a} ${l / 2} 0t${l / 2} 0`; return d + `V${H}H-60z` };
   let line = ''; for (let s = 0; s <= TOTAL; s += TOTAL / 180) line += (s ? 'L' : 'M') + point(s).map(v => v.toFixed(1)).join(' ');
   const weed = (x, h, c) => `<path d="M${x} ${H}q-16 ${-h * .3} 0 ${-h * .55}t-2 ${-h * .45}q18 ${h * .25} 8 ${h * .5}t6 ${h * .5}z" fill="${c}"/>`;
-  const deepest = Math.max(...S.marks.map(m => DEPTH[m[2]])), a = S.marks.find(m => DEPTH[m[2]] === deepest), z = S.marks[S.marks.indexOf(a) + 1];
-  $('tagDeep').textContent = `ลึกสุด นาทีที่ ${Math.round((a[0] + a[1]) / 60)} ถึง ${Math.round((z ? z[0] : TOTAL) / 60)}`;
+  const deepest = Math.max(...marks.map(m => DEPTH[m[2]])), a = marks.find(m => DEPTH[m[2]] === deepest), z = marks[marks.indexOf(a) + 1];
+  $('tagDeep').textContent = len === 480 ? 'ช่วงลึกเกือบ 8 ชั่วโมง' : `ลึกสุด นาทีที่ ${Math.round((a[0] + a[1]) / 60)} ถึง ${Math.round((z ? z[0] : TOTAL) / 60)}`;
   $('sea').setAttribute('viewBox', `0 0 ${W} ${H}`);
   $('sea').innerHTML = `<defs>
     <linearGradient id="g0" x2="0" y2="1"><stop stop-color="#17636b"/><stop offset="1" stop-color="#1c757b"/></linearGradient>
@@ -223,7 +275,7 @@ function render() {
   $('doneBox')?.setAttribute('width', x);
   const lv = levelAt(pos), name = LABEL[lv] || lv.replace('F', 'Focus ');
   $('phase').textContent = pos < 1 && !playing ? S.title : S.id === 'f3' && lv === 'F3' ? 'Focus 3' : name;
-  $('left').textContent = pos < 1 ? S.about + ' ' + Math.round(TOTAL / 60) + ' นาที' : (S.title === name ? '' : S.title + ' ') + 'เหลือ ' + clock(TOTAL - pos);
+  $('left').textContent = pos < 1 ? S.about + ' ' + (len === 480 ? '8 ชั่วโมง' : lenName(S, len)) : (S.title === name ? '' : S.title + ' ') + 'เหลือ ' + clock(TOTAL - pos);
   if (!dragging) $('seek').value = pos;
   $('seek').setAttribute('aria-valuetext', 'นาทีที่ ' + clock(pos));
   $('playIcon').setAttribute('d', playing ? PAUSE : PLAY);
@@ -312,7 +364,7 @@ function list() {
   $('tabFocus').setAttribute('aria-selected', tab === 'focus'); $('tabGoal').setAttribute('aria-selected', tab === 'goal');
   $('list').innerHTML = SESSIONS.filter(x => x.group === tab).map(x => {
     const on = have.has(x.id), p = load[x.id];
-    return `<button class="row ${on ? 'ready' : ''}" data-id="${x.id}" aria-label="${x.title} ${on ? 'เปิด' : p != null ? 'กำลังโหลด' : 'โหลด ' + mb(x.size) + ' MB'}"><span class="n">${x.n || icon(PICS[x.id])}</span><span><b>${x.about}</b><small>${Math.round(x.secs / 60)} นาที${on ? '' : ', ' + mb(x.size) + ' MB'}</small></span><span class="act">${on ? GO : p != null ? p + '%' : DOWN}</span></button>`;
+    return `<button class="row ${on ? 'ready' : ''}" data-id="${x.id}" aria-label="${x.title} ${on ? 'เปิด' : p != null ? 'กำลังโหลด' : 'โหลด ' + mb(x.size) + ' MB'}"><span class="n">${x.n || icon(PICS[x.id])}</span><span><b>${x.about}</b><small>${on ? 'พร้อมฟัง' : mb(x.size) + ' MB'}</small></span><span class="act">${on ? GO : p != null ? p + '%' : DOWN}</span></button>`;
   }).join('');
   const rest = SESSIONS.filter(x => !have.has(x.id));
   $('all').hidden = !rest.length;
@@ -360,13 +412,30 @@ async function openSession(x) {
   if (S !== x) {
     const hit = await (await caches.open(STORE)).match(x.file), b = hit && await hit.blob();
     if (!b) { have.delete(x.id); return list() }
-    drop(); wantPlay = false; blob = new Blob([b], { type: 'audio/mp4' }); S = x; TOTAL = x.secs;
-    pos = Math.min(Math.max(+saved.get('pos-' + x.id) || 0, 0), TOTAL - 5);
-    $('seek').max = Math.round(TOTAL);
+    drop(); wantPlay = false; S = x; base = new Blob([b], { type: 'audio/mp4' }); TOTAL = secsOf(x, len);
+    pos = Math.min(Math.max(+saved.get('pos-' + x.id + '-' + len) || 0, 0), TOTAL - 5);
+    try { await resize() } catch { S = null; return $('homeNote').textContent = 'เปิดไฟล์ไม่ได้ ลองโหลดใหม่', have.delete(x.id), list() }
     if ('mediaSession' in navigator) navigator.mediaSession.metadata = new MediaMetadata({ title: x.title, artist: 'hemisync', artwork: [{ src: new URL('icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' }] });
   }
   say(''); $('home').hidden = true; $('player').hidden = false; drawSea();
 }
+// Build the chosen length: introduction once, deep part repeated, return once
+async function resize() {
+  const n = times(S, len), more = (n - 1) * LOOP_SECS, from = S.loop * 1024 / 44100;
+  blob = await stretch(base, S.loop, n); TOTAL = S.secs + more;
+  marks = S.marks.map(([at, l, name]) => [at > from ? at + more : at, l, name]);
+  $('seek').max = Math.round(TOTAL);
+  $('lens').innerHTML = LENS.map(l => `<button role="radio" data-len="${l}" aria-checked="${l === len}">${lenName(S, l)}</button>`).join('');
+}
+$('lens').onclick = async e => {
+  const l = +e.target.closest('[data-len]')?.dataset.len; if (!l || l === len) return;
+  const on = wantPlay, old = TOTAL, deepFrom = S.loop * 1024 / 44100, deepTo = old - (S.secs - deepFrom - LOOP_SECS);
+  drop(); wantPlay = false; len = l; saved.set('len', l); await resize();
+  const end = TOTAL - (S.secs - deepFrom - LOOP_SECS);            // stay at the same place in the session
+  pos = pos > deepTo ? pos + TOTAL - old : Math.min(pos, end - 5);
+  if (on) start(); else keep();
+  drawSea();
+};
 $('toHome').onclick = () => { $('player').hidden = true; $('home').hidden = false; list() };
 $('save').onclick = async () => {
   const f = new File([blob], `hemisync-${S.id}.m4a`, { type: 'audio/mp4' });
@@ -408,7 +477,7 @@ if ('serviceWorker' in navigator) {
 new ResizeObserver(drawSea).observe($('dive'));
 document.addEventListener('visibilitychange', () => { if (audio && document.visibilityState === 'hidden') keep() });
 (async () => {
-  try { const c = await caches.open(STORE); for (const x of SESSIONS) if (await c.match(x.file)) have.add(x.id) } catch {}
+  try { const c = await caches.open(STORE); for (const x of SESSIONS) if (await c.match(x.file)) have.add(x.id); for (const r of await c.keys()) if (!SESSIONS.some(x => r.url.endsWith('/' + x.file))) await c.delete(r) } catch {}
   list();
   if (ios && !installed) { $('openInstall').hidden = false; if (!have.size) show('install') }
 })();
