@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>hemisync</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="hemisync">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#17636b">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+@font-face{font-family:Anuphan;src:url(thai.woff2) format("woff2");font-weight:100 700;unicode-range:U+02D7,U+0303,U+0331,U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:Anuphan;src:url(latin.woff2) format("woff2");font-weight:100 700;unicode-range:U+0000-00FF,U+2000-206F,U+2190-2193,U+2212}
+:root{color-scheme:dark;--ink:#f1fbf7;--soft:#bfe0da;--coral:#ff8a74;--deep:#052329;--sheet:#0c3b43}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#052329;color:var(--ink);font:400 17px/1.55 Anuphan,-apple-system,"Thonburi",sans-serif;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+#sea{position:fixed;inset:0;width:100%;height:100%}
+main{position:relative;height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) max(20px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 14px) max(20px,env(safe-area-inset-left))}
+header{display:flex;justify-content:space-between;align-items:center;height:44px}
+header b{font-weight:600;font-size:18px}
+.chip{min-height:44px;padding:0 16px;border-radius:22px;background:#0523298c;font-weight:500;font-size:16px}
+h1{margin:clamp(14px,4vh,40px) 0 0;font-size:clamp(32px,10vw,46px);line-height:1.25;font-weight:600;text-wrap:balance}
+#left{margin:2px 0 0;font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums}
+#dive{flex:1;position:relative;margin:0 -20px;min-height:150px}
+#seek{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;-webkit-appearance:none;appearance:none;background:none;cursor:pointer}
+#seek::-webkit-slider-runnable-track{height:100%}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:56px;height:100%}
+#dive:has(#seek:focus-visible){outline:3px solid var(--ink);outline-offset:-6px;border-radius:16px}
+.tag{position:absolute;font-size:14px;color:var(--soft);pointer-events:none;white-space:nowrap}
+#controls{display:flex;justify-content:center;align-items:center;gap:34px;height:96px}
+#controls button{width:60px;height:60px;border-radius:50%;display:grid;place-items:center}
+#controls #play{width:88px;height:88px;background:var(--coral);color:#3a0f08}
+#controls button:active{transform:scale(.95)}
+#controls svg{width:34px;height:34px}#play svg{width:42px;height:42px}
+#get{text-align:center}
+.main{display:block;width:100%;max-width:420px;margin:0 auto;min-height:56px;border-radius:28px;background:var(--coral);color:#3a0f08;font-weight:600;font-size:18px}
+#get p{margin:0 0 12px;font-size:16px;color:var(--ink)}
+.bar{height:8px;border-radius:4px;background:#ffffff33;overflow:hidden;max-width:420px;margin:0 auto 12px}
+.bar i{display:block;height:100%;width:0;background:var(--coral)}
+footer{display:flex;justify-content:center;gap:10px;margin-top:12px}
+#note{min-height:26px;text-align:center;font-size:16px;margin:0}
+dialog{border:0;color:var(--ink);background:var(--sheet);width:100%;max-width:560px;margin:auto auto 0;border-radius:26px 26px 0 0;padding:22px 22px calc(env(safe-area-inset-bottom) + 22px);max-height:88%;overflow-y:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#02141999}
+h2{font-size:26px;line-height:1.35;font-weight:600;margin:0 0 6px}
+h3{font-size:18px;font-weight:600;margin:24px 0 4px}
+dialog p{margin:0 0 12px}
+ol{list-style:none;padding:0;margin:16px 0 20px}
+ol li{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid #ffffff24}
+ol svg{flex:none;width:44px;height:44px;padding:10px;border-radius:12px;background:#ffffff1f}
+.ears{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.ears button{min-height:112px;border-radius:20px;background:#ffffff1a;font-size:20px;font-weight:600}
+.ears button.on{background:var(--coral);color:#3a0f08}
+.plain{display:block;width:100%;min-height:50px;font-weight:500;margin-top:6px}
+.line{border-radius:25px;background:#ffffff1a}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:16px;margin:8px 0}
+th{font-weight:500;color:var(--soft);font-size:14px}th,td{text-align:right;padding:7px 0;border-bottom:1px solid #ffffff24}
+th:first-child,td:first-child{text-align:left}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@keyframes swell{50%{transform:translateX(-24px)}}
+.playing #bell{animation:bob 5s ease-in-out infinite}
+.playing .wave{animation:swell 11.5s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-height:600px){h1{font-size:28px;margin-top:6px}#dive{min-height:90px}#controls{height:88px}}
+</style>
+</head>
+<body>
+<svg id="sea" aria-hidden="true"></svg>
+<main>
+  <header><b>hemisync</b><button class="chip" id="openInfo">วิธีฟัง</button></header>
+  <h1 id="phase">พร้อมดำลง</h1>
+  <p id="left">45 นาที</p>
+  <div id="dive">
+    <span class="tag" id="tagDeep">ช่วงลึก นาทีที่ 12 ถึง 38</span>
+    <input id="seek" type="range" min="0" max="2700" step="1" value="0" aria-label="ตำแหน่งในเซสชัน">
+  </div>
+  <p id="note" role="status"></p>
+  <section id="get" hidden>
+    <p id="getText">โหลดเสียงเก็บไว้ในเครื่องครั้งเดียว แล้วฟังได้โดยไม่ต้องใช้เน็ต</p>
+    <div class="bar" id="bar" hidden><i></i></div>
+    <button class="main" id="download">โหลดเสียง 49 MB</button>
+  </section>
+  <section id="controls" hidden>
+    <button id="back" aria-label="ย้อน 15 วินาที"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9a13 13 0 1 1-4 9M8 3v6h6"/><text x="17.5" y="22" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none">15</text></svg></button>
+    <button id="play" aria-label="เล่น"><svg viewBox="0 0 42 42" fill="currentColor"><path id="playIcon" d="M13 7.5v27a1.5 1.5 0 0 0 2.3 1.3l21-13.5a1.5 1.5 0 0 0 0-2.6l-21-13.5A1.5 1.5 0 0 0 13 7.5z"/></svg></button>
+    <button id="fwd" aria-label="ข้าม 15 วินาที"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M26 9a13 13 0 1 0 4 9M26 3v6h-6"/><text x="16.5" y="22" font-size="11" font-weight="600" text-anchor="middle" fill="currentColor" stroke="none">15</text></svg></button>
+  </section>
+  <footer><button class="chip" id="openEars">เช็กหูซ้าย ขวา</button><button class="chip" id="openInstall" hidden>ติดตั้งแอพ</button></footer>
+</main>
+
+<dialog id="install" aria-labelledby="hInstall">
+  <h2 id="hInstall">ติดตั้งลงหน้าจอโฮม</h2>
+  <p>เปิดหน้านี้ใน Safari แล้วทำตามนี้ ไม่ต้องใช้ App Store</p>
+  <ol>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m-4 4 4-4 4 4M7 11H5v10h14V11h-2"/></svg><span>แตะปุ่มแชร์ ถ้าไม่เห็น ให้แตะปุ่มจุดสามจุดก่อน</span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8m-4-4h8"/></svg><span>เลือก “เพิ่มไปยังหน้าจอโฮม” แล้วแตะ “เพิ่ม”</span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 21h16"/></svg><span>เปิดแอพจากหน้าจอโฮมตอนที่ยังมีเน็ต แล้วแตะโหลดเสียง</span></li>
+  </ol>
+  <button class="main" data-close>เข้าใจแล้ว</button>
+</dialog>
+
+<dialog id="ears" aria-labelledby="hEars">
+  <h2 id="hEars">เช็กหูซ้าย ขวา</h2>
+  <p>ใส่หูฟังแล้วแตะทีละข้าง เสียงต้องดังเฉพาะข้างที่แตะ ถ้าดังทั้งสองข้าง ให้ปิด “เสียงโมโน” ในการตั้งค่า iPhone ส่วนการช่วยการเข้าถึง</p>
+  <div class="ears"><button data-ear="0">ซ้าย</button><button data-ear="1">ขวา</button></div>
+  <button class="main" data-close>เสร็จแล้ว</button>
+</dialog>
+
+<dialog id="info" aria-labelledby="hInfo">
+  <h2 id="hInfo">วิธีฟัง</h2>
+  <p>ใส่หูฟังสเตอริโอทั้งสองข้าง นอนหรือนั่งสบายๆ แล้วเปิดเสียงเบาๆ พอได้ยินชัด ถ้าใช้ AirPods ให้ปิดเสียงตามตำแหน่ง</p>
+  <p>ห้ามฟังขณะขับรถหรือใช้เครื่องจักร ถ้าเป็นโรคลมชัก ควรปรึกษาแพทย์ก่อน</p>
+  <h3>ตอนนี้ในหูแต่ละข้าง</h3>
+  <table><thead><tr><th>ซ้าย (Hz)</th><th>ขวา (Hz)</th><th>ต่างกัน (Hz)</th></tr></thead><tbody id="tones"></tbody></table>
+  <p>สมองรับรู้ส่วนต่างของสองข้างเป็นจังหวะช้าๆ เรียกว่า binaural beat เสียงนี้ทำขึ้นใหม่ตามหลักการในสิทธิบัตรของ Robert Monroe ไม่ใช่เสียงต้นฉบับของ Monroe Institute และผลต่อคลื่นสมองยังไม่มีข้อสรุปทางวิทยาศาสตร์</p>
+  <h3>ถ้าไม่มีเสียง</h3>
+  <p>ปิดแอพแล้วเปิดใหม่ ถ้ายังเงียบ ให้รีสตาร์ต iPhone เพราะ iOS 26 มีปัญหานี้กับเว็บแอพบางครั้ง หรือบันทึกไฟล์เสียงไว้เล่นจากแอพไฟล์แทน</p>
+  <p>ถ้าหยุดไว้นานขณะล็อกจอ ปุ่มเล่นบนจอล็อกอาจไม่ตอบ ให้เปิดแอพแล้วแตะเล่นอีกครั้ง</p>
+  <button class="plain line" id="save" hidden>บันทึกไฟล์เสียง</button>
+  <button class="main" data-close style="margin-top:14px">ปิด</button>
+</dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const TOTAL = 2700, SIZE = 49183148, FILE = 'deep-45.m4a', STORE = 'audio-1';
+const PLAY = $('playIcon').getAttribute('d'), PAUSE = 'M12 7h6v28h-6zM24 7h6v28h-6z';
+const LAYERS = [[110, 4, 1.5, 8], [165, 8, 4, 12], [220, 10, 4, 14], [275, 12, 6, 16]];
+const PHASES = [[0, 'ฟังเสียงคลื่น'], [180, 'ค่อยๆ ดำลง'], [720, 'อยู่กับความลึก'], [2280, 'ค่อยๆ ขึ้นมา'], [2520, 'กลับถึงผิวน้ำ']];
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const saved = { get: k => { try { return localStorage.getItem(k) } catch { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch {} } };
+
+let audio = null, blob = null, url = '', busy = false, wantPlay = false, dragging = false, watch = 0, lastSave = 0;
+let pos = Math.min(Math.max(+saved.get('pos') || 0, 0), TOTAL - 5);
+
+// The dive: 0 at the surface, 1 at the bottom. Same timing as the sound.
+const ease = x => .5 - .5 * Math.cos(Math.PI * Math.min(Math.max(x, 0), 1));
+const depth = s => ease((s - 180) / 540) - ease((s - 2280) / 240);
+const beat = ([, a, b, c], s) => a + (b - a) * ease((s - 180) / 540) + (c - b) * ease((s - 2280) / 240);
+const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+let point = () => [0, 0];
+function drawSea() {
+  const W = innerWidth, H = innerHeight, box = $('dive').getBoundingClientRect();
+  const top = box.top + 46, low = box.bottom - 78, surf = Math.max(top - 34, 40);
+  point = s => [28 + (W - 56) * s / TOTAL, top + (low - top) * depth(s)];
+  const wavy = (y, a, l) => { let d = `M-60 ${y}`; for (let x = -60; x < W + 60; x += l) d += `q${l / 4} ${-a} ${l / 2} 0t${l / 2} 0`; return d + `V${H}H-60z` };
+  let line = ''; for (let s = 0; s <= TOTAL; s += 15) line += (s ? 'L' : 'M') + point(s).map(v => v.toFixed(1)).join(' ');
+  const weed = (x, h, c) => `<path d="M${x} ${H}q-16 ${-h * .3} 0 ${-h * .55}t-2 ${-h * .45}q18 ${h * .25} 8 ${h * .5}t6 ${h * .5}z" fill="${c}"/>`;
+  $('sea').setAttribute('viewBox', `0 0 ${W} ${H}`);
+  $('sea').innerHTML = `<defs>
+    <linearGradient id="g0" x2="0" y2="1"><stop stop-color="#17636b"/><stop offset="1" stop-color="#1c757b"/></linearGradient>
+    <linearGradient id="g1" x2="0" y2="1"><stop stop-color="#12565f"/><stop offset="1" stop-color="#0b3a42"/></linearGradient>
+    <linearGradient id="g2" x2="0" y2="1"><stop stop-color="#0a3b44"/><stop offset="1" stop-color="#062a31"/></linearGradient>
+    <linearGradient id="ray" x2="0" y2="1"><stop stop-color="#9fe3d8" stop-opacity=".2"/><stop offset="1" stop-color="#9fe3d8" stop-opacity="0"/></linearGradient>
+    <linearGradient id="jelly" x2="0" y2="1"><stop stop-color="#ffc9b8"/><stop offset="1" stop-color="#ff7a66"/></linearGradient>
+    <clipPath id="done"><rect id="doneBox" x="0" y="0" width="0" height="${H}"/></clipPath></defs>
+  <rect width="${W}" height="${surf + 30}" fill="url(#g0)"/>
+  <g class="wave"><path d="${wavy(surf, 9, 130)}" fill="#2b8a8c"/></g>
+  <path d="${wavy(surf + 12, 8, 170)}" fill="url(#g1)"/>
+  <path d="M${W * .16} ${surf + 16}h${W * .13}L${W * .5} ${low}H${W * .2}zM${W * .56} ${surf + 16}h${W * .08}L${W * .96} ${low}H${W * .72}z" fill="url(#ray)"/>
+  <path d="${wavy(surf + (low - surf) * .5, 16, W * .9)}" fill="url(#g2)" opacity=".75"/>
+  <path d="${wavy(surf + (low - surf) * .8, 14, W * 1.2)}" fill="#052329"/>
+  ${weed(W * .05, 190, '#0a3a3f')}${weed(W * .12, 130, '#0c4447')}${weed(W * .93, 210, '#0a3a3f')}${weed(W * .87, 120, '#0c4447')}
+  <path d="M-10 ${H}V${H - 46}q${W * .3} -34 ${W * .55} -6t${W * .5} -14V${H}z" fill="#031a1f"/>
+  <path d="${line}" fill="none" stroke="#d6f3ec" stroke-opacity=".45" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9"/>
+  <path d="${line}" fill="none" stroke="#ffb09f" stroke-width="4" stroke-linecap="round" clip-path="url(#done)"/>
+  <g id="mark"><g id="bell"><g fill="none" stroke="#ffb3a1" stroke-width="2.4" stroke-linecap="round"><path d="M-11 6q-4 9 0 16t-1 12"/><path d="M-4 7q-3 10 0 18t-1 14"/><path d="M4 7q3 10 0 18t1 14"/><path d="M11 6q4 9 0 16t1 12"/></g>
+  <path d="M-21 7C-21-11-12-21 0-21S21-11 21 7q-3.5 4-7 0-3.5 4-7 0-3.5 4-7 0-3.5 4-7 0-3.5 4-7 0-3.5 4-7 0z" fill="url(#jelly)"/><path d="M-13-2q2-10 10-13" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.6" stroke-linecap="round"/></g></g>`;
+  const tag = $('tagDeep').style; tag.left = '0'; tag.right = '0'; tag.textAlign = 'center'; tag.top = low - box.top + 48 + 'px';
+  render();
+}
+
+function render() {
+  const [x, y] = point(pos), playing = wantPlay;
+  $('mark')?.setAttribute('transform', `translate(${x} ${y})`);
+  $('doneBox')?.setAttribute('width', x);
+  $('phase').textContent = !blob ? 'ดำลงสู่ความนิ่ง' : pos < 1 && !playing ? 'พร้อมดำลง' : PHASES.filter(p => pos >= p[0]).pop()[1];
+  $('left').textContent = pos < 1 ? 'สมาธิลึก 45 นาที' : 'เหลือ ' + clock(TOTAL - pos);
+  if (!dragging) $('seek').value = pos;
+  $('seek').setAttribute('aria-valuetext', 'นาทีที่ ' + clock(pos));
+  $('playIcon').setAttribute('d', playing ? PAUSE : PLAY);
+  $('play').setAttribute('aria-label', playing ? 'หยุดชั่วคราว' : 'เล่น');
+  document.body.classList.toggle('playing', playing);
+  if ($('info').open) drawTones();
+}
+function drawTones() {
+  $('tones').innerHTML = LAYERS.map(l => { const b = beat(l, pos); return `<tr><td>${(l[0] - b / 2).toFixed(2)}</td><td>${(l[0] + b / 2).toFixed(2)}</td><td>${b.toFixed(2)}</td></tr>` }).join('');
+}
+const say = t => { $('note').textContent = t };
+
+// Playback. iOS 26 can go silent when an old source is reused, so each start gets a fresh one.
+function drop() {
+  clearTimeout(watch);
+  if (audio) { audio.ontimeupdate = audio.onended = audio.onpause = audio.onplay = audio.onerror = null; audio.pause(); audio.removeAttribute('src'); audio.load(); audio = null }
+  if (url) { URL.revokeObjectURL(url); url = '' }
+}
+function start(retry) {
+  if (!blob) return;
+  drop();
+  wantPlay = true; say('');
+  const a = audio = new Audio();
+  url = URL.createObjectURL(blob);
+  a.preload = 'auto'; a.src = url;
+  const from = pos; let placed = from < 1;
+  a.onloadedmetadata = () => { if (!placed) { a.currentTime = from; placed = true } };
+  a.ontimeupdate = () => {
+    if (!placed || dragging || a.seeking) return;
+    pos = Math.min(a.currentTime, TOTAL); render();
+    if (Date.now() - lastSave > 4000) { lastSave = Date.now(); saved.set('pos', pos); tellPhone() }
+  };
+  a.onplay = () => { wantPlay = true; render() };
+  a.onpause = () => { if (!a.ended) { clearTimeout(watch); wantPlay = false; saved.set('pos', pos); render() } };
+  a.onended = () => { wantPlay = false; pos = 0; saved.set('pos', 0); drop(); render(); say('จบแล้ว ค่อยๆ ขยับตัวก่อนลุกนะ') };
+  a.onerror = () => failed(retry);
+  a.play().then(() => {
+    tellPhone();
+    const t0 = a.currentTime;
+    watch = setTimeout(() => { if (audio === a && !a.paused && Math.abs(a.currentTime - t0) < .2 && document.visibilityState === 'visible') failed(retry) }, 5000);
+  }).catch(e => { if (audio === a && e.name !== 'AbortError') failed(retry) });
+  render();
+}
+function failed(retried) {
+  if (!retried) return start(true);
+  drop(); wantPlay = false; render(); say('เล่นไม่ได้ ลองปิดแอพแล้วเปิดใหม่ หรือดูใน “วิธีฟัง”');
+}
+function resume() {
+  if (audio && audio.src && !audio.error && Date.now() - pausedAt < 20000) { wantPlay = true; audio.play().catch(() => start()); render() } else start();
+}
+let pausedAt = 0;
+function pause() { pausedAt = Date.now(); clearTimeout(watch); wantPlay = false; audio?.pause(); saved.set('pos', pos); render() }
+function go(s) {
+  pos = Math.min(Math.max(s, 0), TOTAL - 1);
+  if (audio && audio.readyState) audio.currentTime = pos; else if (audio) drop();
+  saved.set('pos', pos); render(); tellPhone();
+}
+function tellPhone() {
+  if (!('mediaSession' in navigator) || !audio) return;
+  try { navigator.mediaSession.setPositionState({ duration: TOTAL, playbackRate: 1, position: pos }) } catch {}
+}
+if ('mediaSession' in navigator) {
+  navigator.mediaSession.metadata = new MediaMetadata({ title: 'สมาธิลึก 45 นาที', artist: 'hemisync', artwork: [{ src: new URL('icon-512.png', location.href).href, sizes: '512x512', type: 'image/png' }] });
+  const on = (n, f) => { try { navigator.mediaSession.setActionHandler(n, f) } catch {} };
+  on('play', resume); on('pause', pause);
+  on('seekbackward', e => go(pos - (e.seekOffset || 15))); on('seekforward', e => go(pos + (e.seekOffset || 15))); on('seekto', e => go(e.seekTime));
+}
+if (navigator.audioSession) try { navigator.audioSession.type = 'playback' } catch {}
+$('play').onclick = () => wantPlay ? pause() : resume();
+$('back').onclick = () => go(pos - 15);
+$('fwd').onclick = () => go(pos + 15);
+$('seek').oninput = e => { dragging = true; pos = +e.target.value; render() };
+$('seek').onchange = e => { dragging = false; go(+e.target.value) };
+
+// Keep the sound on the phone
+function ready(b) {
+  blob = b; $('get').hidden = true; $('controls').hidden = false; $('save').hidden = false;
+  drawSea();
+}
+async function download() {
+  if (busy) return;
+  busy = true;
+  const btn = $('download'), bar = $('bar');
+  btn.hidden = true; bar.hidden = false; say('');
+  let lock; try { lock = await navigator.wakeLock?.request('screen') } catch {}
+  try {
+    navigator.storage?.persist?.().catch(() => {});
+    const res = await fetch(FILE, { cache: 'no-store' });
+    if (!res.ok) throw new Error(res.status);
+    const parts = [], reader = res.body.getReader(); let got = 0;
+    for (;;) {
+      const { done, value } = await reader.read(); if (done) break;
+      parts.push(value); got += value.length;
+      bar.firstElementChild.style.width = 100 * got / SIZE + '%';
+      $('getText').textContent = `กำลังโหลด ${Math.min(100, Math.floor(100 * got / SIZE))}% เปิดหน้านี้ค้างไว้`;
+    }
+    if (got < SIZE) throw new Error('size');
+    const b = new Blob(parts, { type: 'audio/mp4' });
+    await (await caches.open(STORE)).put(FILE, new Response(b, { headers: { 'Content-Type': 'audio/mp4' } }));
+    ready(b); say(navigator.serviceWorker?.controller ? 'เก็บไว้ในเครื่องแล้ว ฟังได้โดยไม่ต้องใช้เน็ต' : 'โหลดเสร็จแล้ว');
+  } catch (e) {
+    $('getText').textContent = e.name === 'QuotaExceededError' ? 'พื้นที่ในเครื่องไม่พอ ลบบางอย่างแล้วลองใหม่' : 'โหลดไม่สำเร็จ เช็กเน็ตแล้วลองใหม่';
+    btn.textContent = 'ลองโหลดอีกครั้ง'; btn.hidden = false; bar.hidden = true;
+  } finally { busy = false; lock?.release() }
+}
+$('download').onclick = download;
+$('save').onclick = async () => {
+  const f = new File([blob], 'hemisync-45.m4a', { type: 'audio/mp4' });
+  try {
+    if (navigator.canShare?.({ files: [f] })) return await navigator.share({ files: [f] });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click();
+  } catch {}
+};
+
+// Left and right check
+let ear = null;
+function tone(side) {
+  const sr = 22050, n = sr * 1.2 | 0, buf = new ArrayBuffer(44 + n * 4), v = new DataView(buf);
+  const str = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  str(0, 'RIFF'); v.setUint32(4, 36 + n * 4, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, n * 4, true);
+  for (let i = 0; i < n; i++) v.setInt16(44 + i * 4 + side * 2, 5000 * Math.sin(2 * Math.PI * 330 * i / sr) * Math.min(1, i / 1500, (n - i) / 6000), true);
+  return new Blob([buf], { type: 'audio/wav' });
+}
+document.querySelectorAll('[data-ear]').forEach(b => b.onclick = () => {
+  if (wantPlay) pause();
+  ear?.pause(); document.querySelectorAll('.ears .on').forEach(o => o.classList.remove('on'));
+  const u = URL.createObjectURL(tone(+b.dataset.ear)), a = ear = new Audio(u);
+  b.classList.add('on');
+  a.onended = () => { b.classList.remove('on'); URL.revokeObjectURL(u) };
+  a.play().catch(() => b.classList.remove('on'));
+});
+
+const show = id => { if (id === 'info') drawTones(); $(id).showModal(); $(id).scrollTop = 0 };
+$('openInfo').onclick = () => show('info'); $('openEars').onclick = () => show('ears'); $('openInstall').onclick = () => show('install');
+document.querySelectorAll('dialog').forEach(d => d.onclick = e => { if (e.target === d || e.target.closest('[data-close]')) d.close() });
+$('ears').onclose = () => { ear?.pause(); document.querySelectorAll('.ears .on').forEach(o => o.classList.remove('on')) };
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+new ResizeObserver(drawSea).observe($('dive'));
+document.addEventListener('visibilitychange', () => { if (audio && document.visibilityState === 'hidden') saved.set('pos', pos) });
+(async () => {
+  let b = null;
+  try { const hit = await (await caches.open(STORE)).match(FILE); if (hit) b = await hit.blob() } catch {}
+  if (b && b.size >= SIZE) ready(new Blob([b], { type: 'audio/mp4' })); else { $('get').hidden = false; drawSea() }
+  if (ios && !installed) { $('openInstall').hidden = false; if (!b) show('install') }
+})();
+}
+</script>
+</body>
+</html>
