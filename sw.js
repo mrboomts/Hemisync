@@ -1,5 +1,5 @@
 // Keeps the app itself on the phone. The audio file is stored separately by index.html.
-const SHELL = 'shell-3';
+const SHELL = 'shell-4';
 const FILES = ['./', 'manifest.webmanifest', 'thai.woff2', 'latin.woff2', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(
   caches.open(SHELL).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
